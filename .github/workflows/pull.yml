@@ -2,9 +2,9 @@
 # mirror, in a pull request that merges itself once the checks pass.
 #
 # Commits and opens the pull request as the lab's GitHub App: its client ID is
-# the variable SYNC_APP_CLIENT_ID and its private key the secret
-# SYNC_APP_PRIVATE_KEY. Also needs "Allow auto-merge" in the repo settings and
-# required checks on main. Until then, it only runs by hand.
+# the variable NEURODATASCIENCE_BOT_CLIENT_ID and its private key the secret
+# NEURODATASCIENCE_BOT_PRIVATE_KEY. Also needs "Allow auto-merge" in the repo
+# settings and required checks on main. Until then, it only runs by hand.
 name: Pull from the mirror
 
 on:
@@ -21,6 +21,6 @@ jobs:
     permissions:
       contents: read
     with:
-      app-client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
+      app-client-id: ${{ vars.NEURODATASCIENCE_BOT_CLIENT_ID }}
     secrets:
-      app-private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+      app-private-key: ${{ secrets.NEURODATASCIENCE_BOT_PRIVATE_KEY }}
