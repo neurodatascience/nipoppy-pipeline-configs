@@ -1,0 +1,26 @@
+# Publish new Zenodo versions of the pipelines a merge to main changed.
+#
+# Only pipelines listed in zenodo_ids.json are published; new pipelines are
+# listed in the job summary and published locally to create their record.
+# The upload waits for approval in the zenodo-publish environment, which holds
+# the Zenodo token in the secret ZENODO_TOKEN.
+name: Publish to Zenodo
+
+on:
+  push:
+    branches: [main]
+    # Other changes publish nothing, so they shouldn't wait for approval.
+    paths: ["pipelines/**"]
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'neurodatascience/nipoppy-pipeline-configs'
+    uses: nipoppy/pipeline-tools/.github/workflows/publish.yml@v0.2.0
+    permissions:
+      contents: read
+    with:
+      environment: zenodo-publish
+    secrets:
+      zenodo-token: ${{ secrets.ZENODO_TOKEN }}
