@@ -10,9 +10,11 @@ Estimate freewater corrected (fwDTI) and regular diffusion models with common pa
 - **Issue with the pipeline itself**: report it to the upstream [nipoppy-dmri-freewater project](https://github.com/neurodatascience/nipoppy-dmri-freewater/issues).
 
 ## Changelog
-
 This changelog only covers changes to the configuration files in this bundle. For changes to the pipeline software, see the [upstream repository](https://github.com/neurodatascience/nipoppy-dmri-freewater).
 
-- 2026-08-12: Add/update `SCHEMA_VERSION` field ([#57](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/57)).
-- 2025-08-14: Drop Nipoppy-specific placeholders in Boutiques descriptors ([#21](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/21)).
-- 2025-07-24: Add fwDTI 2.0.0 ([#7](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/7)).
+### v2
+
+- Add README file ([#73](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/73)).
+- Add/update `SCHEMA_VERSION` field ([#57](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/57)).
+- Drop Nipoppy-specific placeholders in Boutiques descriptors ([#21](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/21)).
+- Add fwDTI 2.0.0 ([#7](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/7)).
