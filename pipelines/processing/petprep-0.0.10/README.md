@@ -15,6 +15,7 @@ This changelog only covers changes to the configuration files in this bundle. Fo
 ### v2
 
 - Add README file ([#73](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/73)).
+- Fix wrong placeholder in PETPrep descriptor command-line ([#75](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/75))
 
 ### [v1](https://doi.org/10.5281/zenodo.23266339)
 
