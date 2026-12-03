@@ -17,7 +17,7 @@ permissions: {}
 jobs:
   publish:
     if: github.repository == 'neurodatascience/nipoppy-pipeline-configs'
-    uses: nipoppy/pipeline-tools/.github/workflows/publish.yml@v0.2.0
+    uses: nipoppy/pipeline-tools/.github/workflows/publish.yml@v0.2.1
     permissions:
       contents: read
     with:
