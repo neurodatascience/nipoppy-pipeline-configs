@@ -9,7 +9,7 @@ name: Pull from the mirror
 
 on:
   schedule:
-    # Daily, 44 minutes after the mirror's sync (09:33 UTC).
+    # Daily at 10:17 UTC
     - cron: "17 10 * * *"
   workflow_dispatch:
 
