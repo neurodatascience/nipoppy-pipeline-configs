@@ -1555,7 +1555,6 @@ def update_config_with_llm(
     pr_description_path: str | Path | None = None,
     github_repo: str | None = None,
     version_source: str | None = None,
-    pipeline_tools_command: str | None = None,
 ) -> None:
     """Write curated pipeline config files to ``output_dir`` using an LLM.
 
@@ -1566,9 +1565,7 @@ def update_config_with_llm(
     If ``pr_description_path`` is given, a Markdown PR description is written there
     once curation has started, even if it fails. ``github_repo`` ("owner/name") adds
     links to the pipeline's changes to the description, including its release
-    notes if ``version_source`` is "releases". ``pipeline_tools_command`` is the
-    nipoppy-pipeline-tools command that checks the curated config; by default
-    the one next to the Python interpreter, else on PATH.
+    notes if ``version_source`` is "releases".
     """
     global RUN_STATS
     llm_config = _get_llm_config_from_env()
@@ -1598,9 +1595,7 @@ def update_config_with_llm(
     context.max_retries = max_retries
     context.github_repo = github_repo
     context.version_source = version_source
-    context.pipeline_tools_command = (
-        pipeline_tools_command or _pipeline_tools_executable()
-    )
+    context.pipeline_tools_command = _pipeline_tools_executable()
     try:
         _curate_config_file(llm_config, context, max_retries)
         starting_files = context.new_files
@@ -1740,13 +1735,6 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument(
-        "--pipeline-tools",
-        help=(
-            f"Path to the {PIPELINE_TOOLS_COMMAND} command that checks the curated "
-            "config. Default: the one next to the Python interpreter, else on PATH."
-        ),
-    )
-    parser.add_argument(
         "--log-level",
         default=DEFAULT_LOG_LEVEL,
         choices=["DEBUG", "INFO", "WARNING", "ERROR"],
@@ -1783,7 +1771,6 @@ def main() -> None:
         pr_description_path=args.pr_description_out,
         github_repo=args.github_repo,
         version_source=args.version_source,
-        pipeline_tools_command=args.pipeline_tools,
     )
 
 

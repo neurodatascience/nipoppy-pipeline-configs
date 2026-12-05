@@ -568,24 +568,6 @@ def test_parser_accepts_substitutions_reference(tmp_path: Path):
     assert args.substitutions_reference == tmp_path / "ref.json"
 
 
-def test_parser_accepts_pipeline_tools(tmp_path: Path):
-    args = MODULE._build_parser().parse_args(
-        [
-            str(tmp_path),
-            "--output-dir",
-            "out",
-            "--reference-dir",
-            "ref",
-            "--diff-file",
-            "diff.txt",
-            "--pipeline-tools",
-            "/venv/bin/nipoppy-pipeline-tools",
-        ]
-    )
-
-    assert args.pipeline_tools == "/venv/bin/nipoppy-pipeline-tools"
-
-
 def test_parser_requires_diff_file():
     parser = MODULE._build_parser()
     with pytest.raises(SystemExit):
