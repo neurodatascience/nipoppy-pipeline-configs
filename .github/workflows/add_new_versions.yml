@@ -52,7 +52,9 @@ jobs:
     needs: detect-new-versions
     if: needs.detect-new-versions.outputs.matrix != '[]'
     runs-on: ubuntu-latest
-    # The pull request is opened with the PR_PAT token, not GITHUB_TOKEN.
+    # The pull request is opened by a GitHub App if the
+    # NEURODATASCIENCE_BOT_CLIENT_ID variable is set, else with the PR_PAT secret
+    # (e.g. when testing on a fork).
     permissions:
       contents: read
     strategy:
@@ -172,12 +174,21 @@ jobs:
             "$PIPELINE_CONFIGS_REPO_DIR/$PIPELINE_INFO_FILENAME" \
             --name "$PIPELINE_NAME" \
             --version "$VERSION"
+      - name: Create a GitHub App token
+        id: app-token
+        if: ${{ !cancelled() && hashFiles(env.PR_DESCRIPTION_FILENAME) != '' && vars.NEURODATASCIENCE_BOT_CLIENT_ID != '' }}
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.NEURODATASCIENCE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.NEURODATASCIENCE_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Open PR
         if: ${{ !cancelled() && hashFiles(env.PR_DESCRIPTION_FILENAME) != '' }}
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1  # v8.1.3
         with:
           path: ${{ env.PIPELINE_CONFIGS_REPO_DIR }}
-          token: ${{ secrets.PR_PAT }}
+          token: ${{ steps.app-token.outputs.token || secrets.PR_PAT }}
           branch: ${{ env.PR_BRANCH_PREFIX }}${{ matrix.name }}-${{ matrix.version }}
           title: Add ${{ matrix.name }} ${{ matrix.version }}
           commit-message: Add ${{ matrix.name }} ${{ matrix.version }} config files
