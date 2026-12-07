@@ -21,6 +21,8 @@ pipelines:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
       TEMPLATEFLOW_HOME: /opt/pipeline-tools/templateflow
+    # T1w and task BOLD in two sessions; Nipoppy's PyBIDS database limits the
+    # run to the tested one.
     e2e:
       data:
         type: openneuro
@@ -37,6 +39,7 @@ pipelines:
   mriqc:
     variables:
       TEMPLATEFLOW_HOME: /opt/pipeline-tools/templateflow
+    # Same data as fmriprep: T1w and task BOLD; the invocation selects the session.
     e2e:
       data:
         type: openneuro
@@ -48,6 +51,18 @@ pipelines:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
       TEMPLATEFLOW_HOME: /opt/pipeline-tools/templateflow
+    # A healthy control with T1w and a multi-shell AP/PA DWI pair, with full
+    # sidecars, in a single session.
+    e2e:
+      data:
+        type: openneuro
+        dataset_id: ds002080
+        dataset_version: 4.0.1
+      participant_id: CON02
+      session_id: postop
+      invocation_overrides:
+        default:
+          sloppy: true
   qsirecon:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
@@ -57,10 +72,30 @@ pipelines:
   deepprep:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
+    # DeepPrep reads every session of a participant, so the dataset has no
+    # sessions: T1w and resting-state BOLD.
+    e2e:
+      data:
+        type: openneuro
+        dataset_id: ds000030
+        dataset_version: 1.0.0
+      participant_id: "10159"
+      # No session_id: Nipoppy refuses --session-id for a participant-level step.
+      invocation_overrides:
+        default:
+          device: cpu  # the job has no GPU
   petprep:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
       TEMPLATEFLOW_HOME: /opt/pipeline-tools/templateflow
+    # T1w and dynamic PET, with full PET-BIDS metadata, in the same session.
+    e2e:
+      data:
+        type: openneuro
+        dataset_id: ds001421
+        dataset_version: 1.4.1
+      participant_id: "01"
+      session_id: baseline
   xcp_d:
     variables:
       FMRIPREP_VERSION: 25.2.5
