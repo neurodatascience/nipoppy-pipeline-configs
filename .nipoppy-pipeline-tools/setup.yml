@@ -72,14 +72,15 @@ pipelines:
   deepprep:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
-    # DeepPrep reads every session of a participant, so the dataset has no
-    # sessions: T1w and resting-state BOLD.
+    # DeepPrep reads every session of a participant, so the dataset is
+    # cross-sectional but has session folders (one session): T1w and
+    # resting-state BOLD. Same dataset as qsiprep.
     e2e:
       data:
         type: openneuro
-        dataset_id: ds000030
-        dataset_version: 1.0.0
-      participant_id: "10159"
+        dataset_id: ds002080
+        dataset_version: 4.0.1
+      participant_id: CON02
       # No session_id: Nipoppy refuses --session-id for a participant-level step.
   petprep:
     variables:
