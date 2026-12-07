@@ -81,9 +81,6 @@ pipelines:
         dataset_version: 1.0.0
       participant_id: "10159"
       # No session_id: Nipoppy refuses --session-id for a participant-level step.
-      invocation_overrides:
-        default:
-          device: cpu  # the job has no GPU
   petprep:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
