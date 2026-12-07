@@ -17,16 +17,16 @@ repos:
         exclude: '(^|/)config\.json$'
     -   id: trailing-whitespace
 -   repo: https://github.com/pycqa/isort
-    rev: 9.0.2
+    rev: 10.0.0b3
     hooks:
     -   id: isort
         args: [--profile, black]
 -   repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 26.10.0
+    rev: 26.12.0
     hooks:
     -   id: black
 -   repo: https://github.com/pyCQA/flake8
-    rev: 7.4.1
+    rev: 7.5.0
     hooks:
     -   id: flake8
         args: [--verbose, --config, .flake8]
@@ -42,11 +42,11 @@ repos:
     hooks:
     -   id: actionlint
 -   repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.32.0
+    rev: v1.33.1
     hooks:
     -   id: zizmor
 -   repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.50.0
+    rev: v0.50.1
     hooks:
     -   id: markdownlint
         args: [--fix]
