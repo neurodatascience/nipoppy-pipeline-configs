@@ -30,9 +30,6 @@ pipelines:
         dataset_version: 1.0.2
       participant_id: "01"
       session_id: test
-      invocation_overrides:
-        default:
-          sloppy: true
   fs_stats:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
@@ -60,9 +57,6 @@ pipelines:
         dataset_version: 4.0.1
       participant_id: CON02
       session_id: postop
-      invocation_overrides:
-        default:
-          sloppy: true
   qsirecon:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
