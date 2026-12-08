@@ -21,8 +21,7 @@ pipelines:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
       TEMPLATEFLOW_HOME: /opt/pipeline-tools/templateflow
-    # T1w and task BOLD in two sessions; Nipoppy's PyBIDS database limits the
-    # run to the tested one.
+    # T1w and task BOLD in two sessions
     e2e:
       data:
         type: openneuro
@@ -36,7 +35,7 @@ pipelines:
   mriqc:
     variables:
       TEMPLATEFLOW_HOME: /opt/pipeline-tools/templateflow
-    # Same data as fmriprep: T1w and task BOLD; the invocation selects the session.
+    # T1w and task BOLD in two sessions
     e2e:
       data:
         type: openneuro
@@ -66,16 +65,14 @@ pipelines:
   deepprep:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
-    # DeepPrep reads every session of a participant, so the dataset is
-    # cross-sectional but has session folders (one session): T1w and
-    # resting-state BOLD. Same dataset as qsiprep.
+    # Cross-sectional dataset with one session folder: T1w and resting-state BOLD.
     e2e:
       data:
         type: openneuro
         dataset_id: ds002080
         dataset_version: 4.0.1
       participant_id: CON02
-      # No session_id: Nipoppy refuses --session-id for a participant-level step.
+      # No session_id: ANALYSIS_LEVEL is "participant".
   petprep:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
