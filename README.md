@@ -22,7 +22,7 @@ nipoppy-pipeline-tools check pipelines/processing/mriqc-24.0.2
 ```
 
 `tests/pipelines/` holds the checks that nipoppy-pipeline-tools doesn't do: running each processing pipeline's tracker, and checking that each pipeline changed since upstream `main` has a new entry in its README changelog.
-The changelog test compares against the commit of upstream `main` (or `CHANGELOG_BASE_REF`), which must be in your local repo: fetch it first, e.g. `git fetch upstream`.
+The changelog test compares against the current commit of upstream `main`, which must be in your local repo: fetch it first, e.g. `git fetch upstream`.
 `tests/scripts/` tests the scripts that add new pipeline versions.
 
 ## Publishing

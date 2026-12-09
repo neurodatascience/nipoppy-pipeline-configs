@@ -1,7 +1,6 @@
 """Test that pipelines changed since upstream main have a new changelog entry.
 
-Set ``CHANGELOG_BASE_REF`` to compare against another commit, or
-``CHANGELOG_REPO_URL`` to read ``main`` from another repository.
+Set ``CHANGELOG_REPO_URL`` to read ``main`` from another repository.
 """
 
 import os
@@ -27,20 +26,18 @@ def _git(*args: str) -> subprocess.CompletedProcess:
 
 
 def _merge_base() -> tuple[str | None, str | None]:
-    """Return the merge base of HEAD and the base commit, or None and a skip reason."""
-    base_ref = os.environ.get("CHANGELOG_BASE_REF")
-    if not base_ref:
-        repo_url = os.environ.get("CHANGELOG_REPO_URL", DEFAULT_REPO_URL)
-        # ls-remote only reads from the remote: the local repo is left unchanged.
-        result = _git("ls-remote", repo_url, "refs/heads/main")
-        if result.returncode != 0 or not result.stdout.strip():
-            return None, f"Couldn't read main from {repo_url}: {result.stderr.strip()}"
-        base_ref = result.stdout.split()[0]
-        if _git("cat-file", "-e", f"{base_ref}^{{commit}}").returncode != 0:
-            return None, (
-                f"main of {repo_url} is at {base_ref}, which isn't in the local "
-                "repo. Fetch it (e.g. git fetch upstream) to run this test."
-            )
+    """Return the merge base of HEAD and upstream main, or None and a skip reason."""
+    repo_url = os.environ.get("CHANGELOG_REPO_URL", DEFAULT_REPO_URL)
+    # ls-remote only reads from the remote: the local repo is left unchanged.
+    result = _git("ls-remote", repo_url, "refs/heads/main")
+    if result.returncode != 0 or not result.stdout.strip():
+        return None, f"Couldn't read main from {repo_url}: {result.stderr.strip()}"
+    base_ref = result.stdout.split()[0]
+    if _git("cat-file", "-e", f"{base_ref}^{{commit}}").returncode != 0:
+        return None, (
+            f"main of {repo_url} is at {base_ref}, which isn't in the local "
+            "repo. Fetch it (e.g. git fetch upstream) to run this test."
+        )
     result = _git("merge-base", base_ref, "HEAD")
     if result.returncode != 0:
         return None, f"No merge base of {base_ref} and HEAD: {result.stderr.strip()}"
