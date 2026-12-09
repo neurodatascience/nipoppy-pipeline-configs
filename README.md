@@ -13,8 +13,8 @@ Its settings are in `.nipoppy-pipeline-tools/`.
 To run the checks locally:
 
 ```console
-pip install "nipoppy-pipeline-tools @ git+https://github.com/nipoppy/pipeline-tools@v0.4.0"
-nipoppy-pipeline-tools check <PATH_TO_PIPELINE>
+pip install "nipoppy-pipeline-tools @ git+https://github.com/nipoppy/pipeline-tools@v0.5.0"
+nipoppy-pipeline-tools check pipelines/processing/mriqc-24.0.2
 ```
 
 Additional tests for pipelines and repo scripts are in `tests`.
