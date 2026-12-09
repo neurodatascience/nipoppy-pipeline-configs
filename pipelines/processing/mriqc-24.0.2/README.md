@@ -11,6 +11,10 @@ Nipoppy configuration files for the `mriqc` 24.0.2 processing pipeline.
 
 This changelog only covers changes to the configuration files in this bundle. For changes to the pipeline software, see the [upstream release notes](https://github.com/nipreps/mriqc/releases).
 
+### v3
+
+- Test
+
 ### v2
 
 - Add README file ([#73](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/73)).
