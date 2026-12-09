@@ -18,7 +18,7 @@ permissions: {}
 jobs:
   pull:
     if: github.repository == 'neurodatascience/nipoppy-pipeline-configs'
-    uses: nipoppy/pipeline-tools/.github/workflows/pull.yml@v0.5.0
+    uses: michellewang/nipoppy-pipeline-tools/.github/workflows/pull.yml@michellewang/22-cleanup
     permissions:
       contents: read
     with:
