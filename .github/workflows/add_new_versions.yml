@@ -89,7 +89,7 @@ jobs:
           path: ${{ env.PIPELINE_CONFIGS_REPO_DIR }}
           persist-credentials: false
       # do not activate the uv environment: the descriptor step below uses the
-      # system Python that the pipeline is installed in
+      # pipeline's own environment, which is put on PATH
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
       - name: Choose the Python version
         id: get-python-version
@@ -98,11 +98,16 @@ jobs:
             "$PIPELINE_REPO_DIR" \
             --max-version "$MAX_PYTHON_VERSION" \
             --github-output "$GITHUB_OUTPUT"
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
-        with:
-          python-version: ${{ steps.get-python-version.outputs.python_version }}
       - name: Install the pipeline
-        run: pip install "$PIPELINE_REPO_DIR" # TODO make path configurable
+        env:
+          PYTHON_VERSION: ${{ steps.get-python-version.outputs.python_version }}
+          PIPELINE_VENV: ${{ runner.temp }}/pipeline-venv
+        run: |
+          # use --seed to include pip in the env (needed by python-cli-to-boutiques)
+          uv venv --seed --python "$PYTHON_VERSION" "$PIPELINE_VENV"
+          # TODO make path configurable
+          uv pip install --python "$PIPELINE_VENV" "$PIPELINE_REPO_DIR"
+          echo "$PIPELINE_VENV/bin" >> "$GITHUB_PATH"
       - name: Create a Boutiques descriptor file
         uses: styx-api/python-cli-to-boutiques@0ca72a3d12285028ce706b90f84e5c1927e518c7  # v1.2.0
         with:
