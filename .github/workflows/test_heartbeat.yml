@@ -1,0 +1,13 @@
+name: Test runner-heartbeat
+on: pull_request
+permissions: {}
+jobs:
+  over-cap:
+    uses: nipoppy/pipeline-tools/.github/workflows/runner-heartbeat.yml@michellewang/22-cleanup
+    permissions: {actions: read, issues: write}
+    with:
+      max-wait-minutes: 301
+  default:
+    uses: nipoppy/pipeline-tools/.github/workflows/runner-heartbeat.yml@michellewang/22-cleanup
+    permissions: {actions: read, issues: write}
+
