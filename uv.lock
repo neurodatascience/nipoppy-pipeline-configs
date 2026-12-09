@@ -501,6 +501,7 @@ wheels = [
 name = "nipoppy-pipeline-configs"
 version = "0.0.0"
 source = { virtual = "." }
+default-groups = []
 dependencies = [
     { name = "boutiques" },
     { name = "json5" },

@@ -24,6 +24,8 @@ dev = [
 [tool.uv]
 # there is nothing to build or install.
 package = false
+# disable automatic `--group dev`
+default-groups = []
 
 [tool.uv.sources]
 # keep this tag in step with the reusable workflows in .github/workflows/.
