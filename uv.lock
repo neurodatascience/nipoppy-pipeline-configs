@@ -536,12 +536,12 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "nipoppy-pipeline-tools", git = "https://github.com/nipoppy/pipeline-tools?tag=v0.5.0" },
+    { name = "nipoppy-pipeline-tools", git = "https://github.com/michellewang/nipoppy-pipeline-tools?branch=michellewang%2F22-cleanup" },
     { name = "prek" },
     { name = "pytest" },
     { name = "pytest-mock" },
 ]
-pipeline-tools = [{ name = "nipoppy-pipeline-tools", git = "https://github.com/nipoppy/pipeline-tools?tag=v0.5.0" }]
+pipeline-tools = [{ name = "nipoppy-pipeline-tools", git = "https://github.com/michellewang/nipoppy-pipeline-tools?branch=michellewang%2F22-cleanup" }]
 test = [
     { name = "pytest" },
     { name = "pytest-mock" },
@@ -549,10 +549,11 @@ test = [
 
 [[package]]
 name = "nipoppy-pipeline-tools"
-version = "0.5.0"
-source = { git = "https://github.com/nipoppy/pipeline-tools?tag=v0.5.0#0e9b76402ff102859fea49017a1ab32f8e0793cc" }
+version = "0.1.dev75+ge062565e4"
+source = { git = "https://github.com/michellewang/nipoppy-pipeline-tools?branch=michellewang%2F22-cleanup#e062565e491afe46a8c3d96aec2723eecb105712" }
 dependencies = [
     { name = "click" },
+    { name = "httpx" },
     { name = "nipoppy" },
     { name = "packaging" },
     { name = "pydantic" },
