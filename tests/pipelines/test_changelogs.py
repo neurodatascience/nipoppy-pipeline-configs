@@ -1,9 +1,10 @@
-"""Test that pipelines changed since upstream main have a new changelog entry.
+"""Test the README changelogs of the pipelines changed or added since upstream main.
 
 Set ``CHANGELOG_REPO_URL`` to read ``main`` from another repository.
 """
 
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -100,4 +101,68 @@ def test_changelog_has_new_entry(dpath_pipeline: str, merge_base: str):
     assert _changelog_bullets(new_readme) - _changelog_bullets(old_readme), (
         f"{dpath_pipeline} changed, but its README changelog has no new entry. "
         "Add a bullet under the topmost ### vN heading, linking the pull request."
+    )
+
+
+def _added_pipelines(merge_base: str) -> list[str]:
+    """Return the pipelines added since ``merge_base``."""
+    added_files = _git(
+        "diff", "--name-only", "--diff-filter=A", merge_base, "--", DNAME_PIPELINES
+    ).stdout.splitlines()
+    dpaths = {"/".join(path.split("/")[:3]) for path in added_files}
+    return sorted(
+        dpath
+        for dpath in dpaths
+        if dpath.count("/") == 2
+        and (DPATH_ROOT / dpath).is_dir()
+        and _git("cat-file", "-e", f"{merge_base}:{dpath}").returncode != 0
+    )
+
+
+def _first_version(readme: str) -> tuple[str | None, list[str]]:
+    """Return the topmost ``###`` heading of the changelog and its bullets."""
+    heading, bullets = None, []
+    in_changelog = False
+    for line in readme.splitlines():
+        if line.startswith("## "):
+            in_changelog = line.strip() == "## Changelog"
+        elif in_changelog and line.startswith("### "):
+            if heading is not None:
+                break
+            heading = line.strip()
+        elif in_changelog and heading is not None and line.startswith("- "):
+            bullets.append(line.strip())
+    return heading, bullets
+
+
+def _added_params():
+    merge_base, skip_reason = _merge_base()
+    if merge_base is None:
+        return [pytest.param(None, marks=pytest.mark.skip(reason=skip_reason))]
+    dpaths = _added_pipelines(merge_base)
+    if not dpaths:
+        skip_reason = f"No pipeline added since {merge_base}."
+        return [pytest.param(None, marks=pytest.mark.skip(reason=skip_reason))]
+    return [pytest.param(dpath, id=dpath) for dpath in dpaths]
+
+
+@pytest.mark.parametrize("dpath_pipeline", _added_params())
+def test_added_pipeline_readme(dpath_pipeline: str):
+    """Check that an added pipeline's README is its own and has a v1 changelog."""
+    fpath_readme = DPATH_ROOT / dpath_pipeline / FNAME_README
+    assert fpath_readme.is_file(), f"{dpath_pipeline} has no {FNAME_README}."
+    readme = fpath_readme.read_text()
+    title = readme.splitlines()[0] if readme else ""
+    dirname = Path(dpath_pipeline).name
+    assert title.startswith("# ") and "-".join(title[2:].split()) == dirname, (
+        f"The README title of {dpath_pipeline} should be '# NAME VERSION' for "
+        f"{dirname}, not {title!r}."
+    )
+    heading, bullets = _first_version(readme)
+    assert heading == "### v1" and any(
+        re.search(r"\]\(https://github\.com/[^)]+/pull/\d+\)", bullet)
+        for bullet in bullets
+    ), (
+        f"The README changelog of {dpath_pipeline} should start with ### v1 and "
+        "a bullet that links the pull request adding the pipeline."
     )
