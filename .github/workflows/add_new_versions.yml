@@ -27,8 +27,7 @@ jobs:
       # to skip versions that already have an open pull request
       pull-requests: read
     with:
-      # TODO switch to the latest release of Nipoppy on PyPI
-      nipoppy-version: main
+      nipoppy-version: "0.4.9"
       # some pipelines need Python 3.10, e.g. QSIPrep 26
       min-python-version: "3.10"
       llm-model: ${{ vars.LLM_MODEL }}
