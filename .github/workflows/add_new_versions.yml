@@ -21,8 +21,7 @@ permissions: {}
 
 jobs:
   add-new-versions:
-    # TODO pin to the pipeline-tools release that includes this workflow
-    uses: nipoppy/pipeline-tools/.github/workflows/add_new_versions.yml@michellewang/integrate-llm-pipeline-updates
+    uses: nipoppy/pipeline-tools/.github/workflows/add_new_versions.yml@v0.6.0
     permissions:
       contents: read
       # to skip versions that already have an open pull request
