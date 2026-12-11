@@ -17,7 +17,7 @@ uv sync --group pipeline-tools
 uv run nipoppy-pipeline-tools check pipelines/processing/mriqc-24.0.2
 ```
 
-Additional tests for pipelines and repo scripts are in `tests`.
+Additional tests for pipelines are in `tests`.
 To run them:
 
 ```console
@@ -42,6 +42,16 @@ uv run nipoppy-pipeline-tools publish <PATH_TO_PIPELINE> --zenodo-token-file <TO
 The above command will make a community inclusion request to the `neurodatascience` community on Zenodo.
 
 `zenodo_ids.json` should not be edited by hand: this is handled by the `Pull from the mirror` workflow (`.github/workflows/pull.yml`).
+
+## New pipeline versions
+
+The `Add new pipeline versions` workflow (`.github/workflows/add_new_versions.yml`) opens a draft pull request for each new release of a pipeline with an `updates` entry in `.nipoppy-pipeline-tools/setup.yml`.
+An LLM drafts the config files from those of the latest version in `.nipoppy-pipeline-tools/update_history.json`.
+The draft should be reviewed and fixed by hand before it is merged.
+
+To draft new versions of another pipeline, add an `updates` entry for it in `setup.yml` and its latest version to `update_history.json`.
+`update_history.json` is otherwise written by the workflow.
+See the [nipoppy-pipeline-tools README](https://github.com/nipoppy/pipeline-tools#readme) for the settings.
 
 ## End-to-end runs
 
