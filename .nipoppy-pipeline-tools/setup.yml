@@ -14,29 +14,31 @@ pipelines:
   dcm2bids:
     variables:
       DCM2BIDS_CONFIG_FILE: /opt/pipeline-tools/data/dcm2bids_config.json
-    updates:
-      github_repo: UNFmontreal/Dcm2Bids
-      version_source: releases
-      # the prepare and convert steps run different commands
-      steps:
-        prepare:
-          parser_type: argparse
-          parser_location: dcm2bids.cli.dcm2bids_helper:_build_arg_parser
-        convert:
-          parser_type: argparse
-          parser_location: dcm2bids.cli.dcm2bids:_build_arg_parser
-      docker_image: unfmontreal/dcm2bids
-      source_code_directory: dcm2bids
+    # no end-to-end test yet, so new versions aren't drafted
+    # updates:
+    #   github_repo: UNFmontreal/Dcm2Bids
+    #   version_source: releases
+    #   # the prepare and convert steps run different commands
+    #   steps:
+    #     prepare:
+    #       parser_type: argparse
+    #       parser_location: dcm2bids.cli.dcm2bids_helper:_build_arg_parser
+    #     convert:
+    #       parser_type: argparse
+    #       parser_location: dcm2bids.cli.dcm2bids:_build_arg_parser
+    #   docker_image: unfmontreal/dcm2bids
+    #   source_code_directory: dcm2bids
   heudiconv:
     variables:
       HEUDICONV_HEURISTIC_FILE: /opt/pipeline-tools/data/heuristic.py
-    updates:
-      github_repo: nipy/heudiconv
-      version_source: releases
-      parser_type: argparse
-      parser_location: heudiconv.cli.run:get_parser
-      docker_image: nipy/heudiconv
-      source_code_directory: heudiconv
+    # no end-to-end test yet, so new versions aren't drafted
+    # updates:
+    #   github_repo: nipy/heudiconv
+    #   version_source: releases
+    #   parser_type: argparse
+    #   parser_location: heudiconv.cli.run:get_parser
+    #   docker_image: nipy/heudiconv
+    #   source_code_directory: heudiconv
   fmriprep:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
@@ -103,13 +105,14 @@ pipelines:
       TEMPLATEFLOW_HOME: /opt/pipeline-tools/templateflow
       QSIPREP_VERSION: 1.0.2
       FREESURFER_VERSION: 7.3.2
-    updates:
-      github_repo: PennLINC/qsirecon
-      version_source: releases
-      parser_type: argparse
-      parser_location: qsirecon.cli.parser:_build_parser
-      docker_image: pennlinc/qsirecon
-      source_code_directory: qsirecon
+    # no end-to-end test yet, so new versions aren't drafted
+    # updates:
+    #   github_repo: PennLINC/qsirecon
+    #   version_source: releases
+    #   parser_type: argparse
+    #   parser_location: qsirecon.cli.parser:_build_parser
+    #   docker_image: pennlinc/qsirecon
+    #   source_code_directory: qsirecon
   deepprep:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
@@ -145,10 +148,11 @@ pipelines:
       FMRIPREP_VERSION: 25.2.5
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
       TEMPLATEFLOW_HOME: /opt/pipeline-tools/templateflow
-    updates:
-      github_repo: PennLINC/xcp_d
-      version_source: releases
-      parser_type: argparse
-      parser_location: xcp_d.cli.parser:_build_parser
-      docker_image: pennlinc/xcp_d
-      source_code_directory: xcp_d
+    # no end-to-end test yet, so new versions aren't drafted
+    # updates:
+    #   github_repo: PennLINC/xcp_d
+    #   version_source: releases
+    #   parser_type: argparse
+    #   parser_location: xcp_d.cli.parser:_build_parser
+    #   docker_image: pennlinc/xcp_d
+    #   source_code_directory: xcp_d
