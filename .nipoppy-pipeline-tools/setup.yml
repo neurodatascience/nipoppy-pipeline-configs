@@ -29,6 +29,14 @@ pipelines:
         dataset_version: 1.0.2
       participant_id: "01"
       session_id: test
+    # New versions are drafted by the "Add new pipeline versions" workflow.
+    updates:
+      github_repo: nipreps/fmriprep
+      version_source: releases
+      parser_type: argparse
+      parser_location: fmriprep.cli.parser:_build_parser
+      docker_image: nipreps/fmriprep
+      source_code_directory: fmriprep
   fs_stats:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
