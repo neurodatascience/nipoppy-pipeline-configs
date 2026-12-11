@@ -14,9 +14,29 @@ pipelines:
   dcm2bids:
     variables:
       DCM2BIDS_CONFIG_FILE: /opt/pipeline-tools/data/dcm2bids_config.json
+    updates:
+      github_repo: UNFmontreal/Dcm2Bids
+      version_source: releases
+      # the prepare and convert steps run different commands
+      steps:
+        prepare:
+          parser_type: argparse
+          parser_location: dcm2bids.cli.dcm2bids_helper:_build_arg_parser
+        convert:
+          parser_type: argparse
+          parser_location: dcm2bids.cli.dcm2bids:_build_arg_parser
+      docker_image: unfmontreal/dcm2bids
+      source_code_directory: dcm2bids
   heudiconv:
     variables:
       HEUDICONV_HEURISTIC_FILE: /opt/pipeline-tools/data/heuristic.py
+    updates:
+      github_repo: nipy/heudiconv
+      version_source: releases
+      parser_type: argparse
+      parser_location: heudiconv.cli.run:get_parser
+      docker_image: nipy/heudiconv
+      source_code_directory: heudiconv
   fmriprep:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
@@ -51,6 +71,13 @@ pipelines:
         dataset_version: 1.0.2
       participant_id: "01"
       session_id: test
+    updates:
+      github_repo: nipreps/mriqc
+      version_source: releases
+      parser_type: argparse
+      parser_location: mriqc.cli.parser:_build_parser
+      docker_image: nipreps/mriqc
+      source_code_directory: mriqc
   qsiprep:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
@@ -63,6 +90,13 @@ pipelines:
         dataset_version: 1.1.0
       participant_id: NDARDD890AYU
       session_id: "01"
+    updates:
+      github_repo: PennLINC/qsiprep
+      version_source: releases
+      parser_type: argparse
+      parser_location: qsiprep.cli.parser:_build_parser
+      docker_image: pennlinc/qsiprep
+      source_code_directory: qsiprep
   qsirecon:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
