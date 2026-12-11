@@ -3,12 +3,9 @@ name = "nipoppy-pipeline-configs"
 version = "0.0.0"
 description = "Nipoppy pipeline configurations maintained by neurodatascience"
 requires-python = ">=3.11"
-# used by scripts/ and tests/.
+# used by tests/.
 dependencies = [
-    "boutiques",
-    "json5",
     "nipoppy",
-    "packaging",
     "pyyaml",
 ]
 
