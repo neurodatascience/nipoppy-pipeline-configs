@@ -47,6 +47,7 @@ The above command will make a community inclusion request to the `neurodatascien
 
 The `Add new pipeline versions` workflow (`.github/workflows/add_new_versions.yml`) opens a draft pull request for each new release of a pipeline with an `updates` entry in `.nipoppy-pipeline-tools/setup.yml`.
 An LLM drafts the config files from those of the latest version in `.nipoppy-pipeline-tools/update_history.json`.
+The workflow then gives the README copied from the previous version the new version and a changelog entry that links the pull request.
 The draft should be reviewed and fixed by hand before it is merged.
 
 To draft new versions of another pipeline, add an `updates` entry for it in `setup.yml` and its latest version to `update_history.json`.

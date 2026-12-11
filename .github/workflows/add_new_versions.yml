@@ -30,9 +30,79 @@ jobs:
     with:
       # TODO switch to the latest release of Nipoppy on PyPI
       nipoppy-version: main
+      # some pipelines need Python 3.10, e.g. QSIPrep 26
+      min-python-version: "3.10"
       llm-model: ${{ vars.LLM_MODEL }}
       llm-base-url: ${{ vars.LLM_BASE_URL }}
       app-client-id: ${{ vars.NEURODATASCIENCE_BOT_CLIENT_ID }}
     secrets:
       llm-api-key: ${{ secrets.LLM_API_KEY }}
       app-private-key: ${{ secrets.NEURODATASCIENCE_BOT_PRIVATE_KEY }}
+
+  # The README of a new version is copied from the previous version. Once its
+  # pull request exists, give it the new version and a changelog entry that
+  # links the pull request, which tests/pipelines/test_changelogs.py requires.
+  add-changelog-entries:
+    needs: add-new-versions
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {}
+    env:
+      PR_BRANCH_PREFIX: bot/draft-
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Check out the README script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: default-branch
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+
+      - name: Generate an app token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.NEURODATASCIENCE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.NEURODATASCIENCE_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: read
+
+      - name: Add the changelog entries
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          user_id=$(gh api "users/${APP_SLUG}[bot]" --jq .id)
+          git config --global user.name "${APP_SLUG}[bot]"
+          git config --global user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+          script="$PWD/default-branch/scripts/new_version_readme.py"
+          gh pr list --repo "$REPO" --state open --limit 100 \
+            --json number,url,headRefName,isCrossRepository \
+            --jq '.[] | select((.isCrossRepository | not) and (.headRefName | startswith(env.PR_BRANCH_PREFIX))) | [.url, .headRefName] | @tsv' |
+          while IFS=$'\t' read -r url branch; do
+            echo "::group::$url"
+            rm -rf pr
+            git clone --quiet --branch "$branch" "https://github.com/$REPO.git" pr
+            # pipeline directories that the default branch doesn't have
+            mapfile -t dirs < <(
+              git -C pr diff --name-only --diff-filter=A origin/HEAD...HEAD -- pipelines |
+                cut -d/ -f1-3 | sort -u |
+                while read -r dir; do
+                  git -C pr cat-file -e "origin/HEAD:$dir" 2>/dev/null || echo "$dir"
+                done
+            )
+            if (( ${#dirs[@]} )); then
+              (cd pr && uv run --no-project python "$script" "${dirs[@]}" --pr-url "$url") ||
+                echo "::warning::Couldn't add the changelog entry of $url; add it by hand."
+              if [[ -n $(git -C pr status --porcelain) ]]; then
+                git -C pr commit --quiet --all --message "Add the changelog entry"
+                git -C pr push --quiet origin "HEAD:$branch"
+                echo "Added the changelog entry to $url."
+              fi
+            fi
+            echo "::endgroup::"
+          done
