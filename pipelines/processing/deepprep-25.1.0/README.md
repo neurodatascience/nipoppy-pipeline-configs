@@ -15,7 +15,7 @@ This changelog only covers changes to the configuration files in this bundle. Fo
 
 ### v2
 
-- Fix wrong entrypoint ([#122](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/122)).
+- Fix wrong entrypoint and config ([#122](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/122)).
 - Add README file ([#73](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/73)).
 
 ### [v1](https://doi.org/10.5281/zenodo.23265963)
