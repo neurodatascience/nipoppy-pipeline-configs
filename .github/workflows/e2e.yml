@@ -5,7 +5,9 @@
 #
 # Adding the label approves the pull request's current commit, also from a fork:
 # its pipelines run on the runner. The run removes the label, so a later commit
-# needs a new review and label.
+# needs a new review and label. The "Add new pipeline versions" workflow adds it
+# to the draft pull requests it opens; if their tests pass, they're marked ready
+# for review.
 name: End-to-end
 
 on:
@@ -79,3 +81,31 @@ jobs:
       # A string, as the called workflow expects. Empty for manual runs: job summary only.
       pr-number: ${{ format('{0}', github.event.pull_request.number) }}
       allow-forks: true
+
+  mark-ready:
+    needs: e2e
+    if: >-
+      github.event_name == 'pull_request_target'
+      && github.event.pull_request.draft
+      && startsWith(github.event.pull_request.head.ref, 'bot/draft-')
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && needs.e2e.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Mark the draft pull request ready for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          TESTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          head=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json headRefOid --jq .headRefOid)
+          if [[ $head != "$TESTED_SHA" ]]; then
+            echo "::notice::The pull request changed since the tested commit; leaving it as a draft."
+            exit 0
+          fi
+          gh pr ready "$PR_NUMBER" --repo "$REPO"

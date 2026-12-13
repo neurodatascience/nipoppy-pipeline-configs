@@ -2,6 +2,10 @@
 # updates settings in .nipoppy-pipeline-tools/setup.yml. An LLM drafts the
 # config files from those of the latest version in update_history.json.
 #
+# Each new pull request then gets its changelog entry and the "run-e2e" label,
+# which starts the end-to-end tests (e2e.yml). If they pass, e2e.yml marks the
+# pull request ready for review.
+#
 # The LLM API is set by the variables LLM_MODEL and LLM_BASE_URL and the secret
 # LLM_API_KEY. Commits and opens the pull requests as the lab's GitHub App: its
 # client ID is the variable NEURODATASCIENCE_BOT_CLIENT_ID and its private key
@@ -39,7 +43,8 @@ jobs:
   # The README of a new version is copied from the previous version. Once its
   # pull request exists, give it the new version and a changelog entry that
   # links the pull request, which tests/pipelines/test_changelogs.py requires.
-  add-changelog-entries:
+  # Then start the end-to-end tests on the pull request's final commit.
+  finish-drafts:
     needs: add-new-versions
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
@@ -64,9 +69,10 @@ jobs:
           client-id: ${{ vars.NEURODATASCIENCE_BOT_CLIENT_ID }}
           private-key: ${{ secrets.NEURODATASCIENCE_BOT_PRIVATE_KEY }}
           permission-contents: write
-          permission-pull-requests: read
+          # to add the label
+          permission-pull-requests: write
 
-      - name: Add the changelog entries
+      - name: Add the changelog entries and start the end-to-end tests
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
@@ -95,10 +101,15 @@ jobs:
             if (( ${#dirs[@]} )); then
               (cd pr && uv run --no-project python "$script" "${dirs[@]}" --pr-url "$url") ||
                 echo "::warning::Couldn't add the changelog entry of $url; add it by hand."
+              # Only a pull request opened by this run lacks its entry, so the
+              # end-to-end tests start once for each.
               if [[ -n $(git -C pr status --porcelain) ]]; then
                 git -C pr commit --quiet --all --message "Add the changelog entry"
                 git -C pr push --quiet origin "HEAD:$branch"
                 echo "Added the changelog entry to $url."
+                # The App's token, unlike GITHUB_TOKEN, starts e2e.yml.
+                gh api -X POST "repos/$REPO/issues/${url##*/}/labels" -f "labels[]=run-e2e" --silent ||
+                  echo "::warning::Couldn't add the run-e2e label to $url; add it by hand."
               fi
             fi
             echo "::endgroup::"
