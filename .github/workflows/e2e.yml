@@ -7,7 +7,7 @@
 # its pipelines run on the runner. The run removes the label, so a later commit
 # needs a new review and label. The "Add new pipeline versions" workflow adds it
 # to the draft pull requests it opens; if their tests pass, they're marked ready
-# for review.
+# for review, with a comment if newer commits weren't tested.
 name: End-to-end
 
 on:
@@ -103,9 +103,10 @@ jobs:
           TESTED_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
+          gh pr ready "$PR_NUMBER" --repo "$REPO"
           head=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json headRefOid --jq .headRefOid)
           if [[ $head != "$TESTED_SHA" ]]; then
-            echo "::notice::The pull request changed since the tested commit; leaving it as a draft."
-            exit 0
+            message="The end-to-end tests passed on ${TESTED_SHA:0:10}, so this pull request is ready for review, but it has newer commits (now at ${head:0:10}) that weren't tested. Check them, or add the run-e2e label to test them."
+            echo "::warning::$message"
+            gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$message"
           fi
-          gh pr ready "$PR_NUMBER" --repo "$REPO"
