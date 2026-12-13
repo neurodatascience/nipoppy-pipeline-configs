@@ -1,7 +1,7 @@
 # Publish to Zenodo:
 # - on a merge to main, new versions of the changed pipelines that already have
 #   a Zenodo record (in zenodo_ids.json);
-# - when a maintainer adds the "publish-zenodo" label to a pull request, after it
+# - when a maintainer adds the "publish-to-zenodo" label to a pull request, after it
 #   is merged, the pipelines it changed that have no record yet, as new records;
 # - by hand, the given pipelines.
 #
@@ -37,8 +37,8 @@ jobs:
       github.repository == 'neurodatascience/nipoppy-pipeline-configs'
       && github.event_name == 'pull_request_target'
       && github.event.pull_request.merged
-      && contains(github.event.pull_request.labels.*.name, 'publish-zenodo')
-      && (github.event.action == 'closed' || github.event.label.name == 'publish-zenodo')
+      && contains(github.event.pull_request.labels.*.name, 'publish-to-zenodo')
+      && (github.event.action == 'closed' || github.event.label.name == 'publish-to-zenodo')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
