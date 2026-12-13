@@ -3,7 +3,7 @@
     "description": "Deep learning-based neuroimaging preprocessing pipeline for structural and functional MRI data",
     "tool-version": "25.1.0",
     "schema-version": "0.5",
-    "command-line": "deepprep-docker [BIDS_DIR] [OUTPUT_DIR] [ANALYSIS_LEVEL] [BOLD_TASK_TYPE] [FS_LICENSE_FILE] [PARTICIPANT_LABEL] [SUBJECTS_DIR] [SKIP_BIDS_VALIDATION] [ANAT_ONLY] [BOLD_ONLY] [BOLD_SDC] [BOLD_CONFOUNDS] [BOLD_SKIP_FRAME] [BOLD_CIFTI] [BOLD_SURFACE_SPACES] [BOLD_VOLUME_SPACE] [BOLD_VOLUME_RES] [DEVICE] [CPUS] [MEMORY] [IGNORE_ERROR] [RESUME]",
+    "command-line": "/opt/DeepPrep/deepprep/deepprep.sh [BIDS_DIR] [OUTPUT_DIR] [ANALYSIS_LEVEL] [BOLD_TASK_TYPE] [FS_LICENSE_FILE] [PARTICIPANT_LABEL] [SUBJECTS_DIR] [SKIP_BIDS_VALIDATION] [ANAT_ONLY] [BOLD_ONLY] [BOLD_SDC] [BOLD_CONFOUNDS] [BOLD_SKIP_FRAME] [BOLD_CIFTI] [BOLD_SURFACE_SPACES] [BOLD_VOLUME_SPACE] [BOLD_VOLUME_RES] [DEVICE] [CPUS] [MEMORY] [IGNORE_ERROR] [RESUME]",
     "container-image": {
         "type": "docker",
         "image": "pbfslab/deepprep:25.1.0",
