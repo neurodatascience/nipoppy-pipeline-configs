@@ -15,7 +15,7 @@ This changelog only covers changes to the configuration files in this bundle. Fo
 
 ### v2
 
-- Run DeepPrep's entrypoint script, `/opt/DeepPrep/deepprep/deepprep.sh`, instead of `deepprep-docker`, which isn't in the image.
+- Fix wrong entrypoint ([#122](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/122)).
 - Add README file ([#73](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/73)).
 
 ### [v1](https://doi.org/10.5281/zenodo.23265963)
