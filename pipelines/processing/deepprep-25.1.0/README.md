@@ -4,6 +4,8 @@ Nipoppy configuration files for the `deepprep` 25.1.0 processing pipeline.
 
 Deep learning-based neuroimaging preprocessing pipeline for structural and functional MRI data.
 
+***IMPORTANT***: The descriptor hardcodes `/opt/DeepPrep/deepprep/deepprep.sh` as the command, so baremetal runs may not work.
+
 ## How to report issues/bugs
 
 - **Issue with configuration files**: open an issue in [nipoppy-pipeline-configs](https://github.com/neurodatascience/nipoppy-pipeline-configs/issues) and mention `deepprep 25.1.0`.
