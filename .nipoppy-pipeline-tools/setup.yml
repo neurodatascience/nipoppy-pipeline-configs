@@ -118,6 +118,7 @@ pipelines:
   deepprep:
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
+      TEMPLATEFLOW_HOME: /opt/pipeline-tools/templateflow
     # Cross-sectional dataset with one session folder: T1w and resting-state BOLD.
     e2e:
       data:
