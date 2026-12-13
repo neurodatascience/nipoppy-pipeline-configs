@@ -9,7 +9,7 @@ communities:
   - ce6912a7-1d00-4597-9352-d1e491472246  # neurodatascience
 pipelines:
   dcm2bids:
-    nipoppy_community: false
+    # nipoppy_community: true
     variables:
       DCM2BIDS_CONFIG_FILE: /opt/pipeline-tools/data/dcm2bids_config.json
     # no end-to-end test yet, so new versions aren't drafted
@@ -27,7 +27,7 @@ pipelines:
     #   docker_image: unfmontreal/dcm2bids
     #   source_code_directory: dcm2bids
   heudiconv:
-    nipoppy_community: false
+    # nipoppy_community: true
     variables:
       HEUDICONV_HEURISTIC_FILE: /opt/pipeline-tools/data/heuristic.py
     # no end-to-end test yet, so new versions aren't drafted
@@ -62,7 +62,7 @@ pipelines:
       docker_image: nipreps/fmriprep
       source_code_directory: fmriprep
   fs_stats:
-    nipoppy_community: false
+    # nipoppy_community: true
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
   mriqc:
@@ -163,11 +163,11 @@ pipelines:
     #   parser_location: xcp_d.cli.parser:_build_parser
     #   docker_image: pennlinc/xcp_d
     #   source_code_directory: xcp_d
-  bids-validator:
-    nipoppy_community: false
-  bidscoin:
-    nipoppy_community: false
-  freesurfer:
-    nipoppy_community: false
-  static_FC:
-    nipoppy_community: false
+  # bids-validator:
+  #   nipoppy_community: true
+  # bidscoin:
+  #   nipoppy_community: true
+  # freesurfer:
+  #   nipoppy_community: true
+  # static_FC:
+  #   nipoppy_community: true
