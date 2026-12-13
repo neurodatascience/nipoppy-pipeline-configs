@@ -4,14 +4,12 @@
 pipeline_globs:
   - pipelines/*/*
 # Zenodo communities that every new record is asked to join, by id: the "id" in
-# https://zenodo.org/api/communities/<name>. A pipeline can add its own under
-# its entry below, and "nipoppy_community: true" there asks the Nipoppy community
-# to include each of its uploads.
+# https://zenodo.org/api/communities/<name>.
 communities:
   - ce6912a7-1d00-4597-9352-d1e491472246  # neurodatascience
 pipelines:
   dcm2bids:
-    nipoppy_community: true
+    nipoppy_community: false
     variables:
       DCM2BIDS_CONFIG_FILE: /opt/pipeline-tools/data/dcm2bids_config.json
     # no end-to-end test yet, so new versions aren't drafted
@@ -29,7 +27,7 @@ pipelines:
     #   docker_image: unfmontreal/dcm2bids
     #   source_code_directory: dcm2bids
   heudiconv:
-    nipoppy_community: true
+    nipoppy_community: false
     variables:
       HEUDICONV_HEURISTIC_FILE: /opt/pipeline-tools/data/heuristic.py
     # no end-to-end test yet, so new versions aren't drafted
@@ -64,7 +62,7 @@ pipelines:
       docker_image: nipreps/fmriprep
       source_code_directory: fmriprep
   fs_stats:
-    nipoppy_community: true
+    nipoppy_community: false
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
   mriqc:
@@ -121,6 +119,7 @@ pipelines:
     #   docker_image: pennlinc/qsirecon
     #   source_code_directory: qsirecon
   deepprep:
+    nipoppy_community: true
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
     # Cross-sectional dataset with one session folder: T1w and resting-state BOLD.
@@ -132,6 +131,7 @@ pipelines:
       participant_id: CON02
       # No session_id: ANALYSIS_LEVEL is "participant".
   petprep:
+    nipoppy_community: true
     variables:
       FREESURFER_LICENSE_FILE: /opt/pipeline-tools/licenses/freesurfer.txt
       TEMPLATEFLOW_HOME: /opt/pipeline-tools/templateflow
@@ -164,10 +164,10 @@ pipelines:
     #   docker_image: pennlinc/xcp_d
     #   source_code_directory: xcp_d
   bids-validator:
-    nipoppy_community: true
+    nipoppy_community: false
   bidscoin:
-    nipoppy_community: true
+    nipoppy_community: false
   freesurfer:
-    nipoppy_community: true
+    nipoppy_community: false
   static_FC:
-    nipoppy_community: true
+    nipoppy_community: false
