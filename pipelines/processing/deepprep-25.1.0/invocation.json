@@ -9,5 +9,6 @@
     "participant_label": [
         "[[NIPOPPY_PARTICIPANT_ID]]"
     ],
-    "skip_bids_validation": true
+    "skip_bids_validation": true,
+    "memory": 32
 }
