@@ -108,6 +108,14 @@
         "23752945": {
             "path": "pipelines/extraction/fs_stats-0.3.0",
             "record_id": "24769165"
+        },
+        "25146523": {
+            "path": "pipelines/processing/mriqc-26.1.1",
+            "record_id": "25146524"
+        },
+        "25167452": {
+            "path": "pipelines/processing/fmriprep-25.2.8",
+            "record_id": "25167453"
         }
     }
 }
