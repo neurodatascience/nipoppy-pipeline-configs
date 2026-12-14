@@ -6,9 +6,6 @@ Deep learning-based neuroimaging preprocessing pipeline for structural and funct
 
 ***IMPORTANT***: The descriptor hardcodes `/opt/DeepPrep/deepprep/deepprep.sh` as the command, so baremetal runs may not work.
 
-DeepPrep always writes its intermediate files to `WorkDir/` in the output directory.
-The configuration binds Nipoppy's working directory there, so these files are deleted after a successful run (unless `--keep-workdir` is used), and `WorkDir/` stays empty in the output directory.
-
 ## How to report issues/bugs
 
 - **Issue with configuration files**: open an issue in [nipoppy-pipeline-configs](https://github.com/neurodatascience/nipoppy-pipeline-configs/issues) and mention `deepprep 25.1.0`.
