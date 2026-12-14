@@ -4,7 +4,7 @@ Nipoppy configuration files for the `deepprep` 25.1.0 processing pipeline.
 
 Deep learning-based neuroimaging preprocessing pipeline for structural and functional MRI data.
 
-***IMPORTANT***: The descriptor hardcodes `/opt/DeepPrep/deepprep/deepprep.sh` as the command, so baremetal runs may not work.
+***IMPORTANT***: The descriptor hardcodes `/opt/DeepPrep/deepprep/deepprep.sh` as the command. This will have to be modified in baremetal runs.
 
 ## How to report issues/bugs
 
@@ -17,7 +17,7 @@ This changelog only covers changes to the configuration files in this bundle. Fo
 
 ### v2
 
-- Fix wrong entrypoint and config ([#122](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/122)).
+- Fix wrong entrypoint and container/tracker config ([#122](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/122)).
 - Add README file ([#73](https://github.com/neurodatascience/nipoppy-pipeline-configs/pull/73)).
 
 ### [v1](https://doi.org/10.5281/zenodo.23265963)
