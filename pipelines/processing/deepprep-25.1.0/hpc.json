@@ -2,6 +2,6 @@
     "ACCOUNT": "[[HPC_ACCOUNT_NAME]]",
     "TIME": "4:00:00",
     "CORES": "4",
-    "MEMORY": "16G",
+    "MEMORY": "32G",
     "ARRAY_CONCURRENCY_LIMIT": ""
 }
