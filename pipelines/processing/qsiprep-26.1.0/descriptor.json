@@ -1,0 +1,669 @@
+{
+    "schema-version": "0.5",
+    "name": "qsiprep",
+    "description": "QSIPrep v26.1.0: q-Space Image Preprocessing workflows",
+    "tool-version": "26.1.0",
+    "command-line": "qsiprep [BIDS_DIR] [OUTPUT_DIR] [ANALYSIS_LEVEL] [OUTPUT_RESOLUTION] [PARTICIPANT_LABEL] [SESSION_LABEL] [BIDS_FILTER_FILE] [BIDS_DATABASE_DIR] [SKIP_BIDS_VALIDATION] [BOILERPLATE_ONLY] [REPORTS_ONLY] [IGNORE] [FORCE] [ANAT_MODALITY] [INFANT] [SUBJECT_ANATOMICAL_REFERENCE] [ANAT_BIASCORRECT] [ANATOMICAL_TEMPLATE] [SKIP_ANAT_BASED_SPATIAL_NORMALIZATION] [B0_THRESHOLD] [DENOISE_METHOD] [DWIDENOISE_WINDOW] [DENOISE_CONFIG] [UNRINGING_METHOD] [MRTRIX_VERSION] [DWI_BIASCORRECT] [NO_B0_HARMONIZATION] [SEPARATE_ALL_DWIS] [DISTORTION_GROUP_MERGE] [HMC_METHOD] [EDDY_CONFIG] [SHORELINE_CONFIG] [DIFFPREP_CONFIG] [SDC_METHOD] [SDC_FIELDMAPLESS_METHOD] [SDC_ANAT_REFERENCE] [GRADIENT_FILE] [DWIREF_DEFINITION] [DWIREF_CONSTRUCTION_ITERS] [DWIREF_CONSTRUCTION_TRANSFORM] [DWI2ANAT_DOF] [NPROCS] [OMP_NTHREADS] [MEM] [LOW_MEM] [USE_PLUGIN] [GPU] [TORTOISE_GPU_CPU_RATIO] [WORK_DIR] [REPORT_OUTPUT_LEVEL] [CONFIG_FILE] [STOP_ON_FIRST_CRASH] [RESOURCE_MONITOR] [NOTRACK] [VERBOSE] [SLOPPY] [DEBUG] [WRITE_GRAPH]",
+    "inputs": [
+        {
+            "id": "bids_dir",
+            "type": "String",
+            "value-key": "[BIDS_DIR]",
+            "description": "The root folder of a valid BIDS dataset. The sub-<label> directories should be found at the top level of this folder.",
+            "name": "bids_dir"
+        },
+        {
+            "id": "output_dir",
+            "type": "File",
+            "value-key": "[OUTPUT_DIR]",
+            "description": "The output path for preprocessed derivatives and visual reports.",
+            "name": "output_dir"
+        },
+        {
+            "id": "analysis_level",
+            "type": "String",
+            "value-key": "[ANALYSIS_LEVEL]",
+            "description": "Processing stage to run. Only \"participant\" is supported by QSIPrep.",
+            "value-choices": [
+                "participant"
+            ],
+            "name": "analysis_level"
+        },
+        {
+            "id": "output_resolution",
+            "type": "Number",
+            "value-key": "[OUTPUT_RESOLUTION]",
+            "description": "The isotropic voxel size in mm that the data will be resampled to after preprocessing. If this is smaller than the original voxel size, the data are upsampled using BSpline interpolation.",
+            "command-line-flag": "--output-resolution",
+            "name": "output_resolution"
+        },
+        {
+            "id": "participant_label",
+            "type": "String",
+            "value-key": "[PARTICIPANT_LABEL]",
+            "description": "A space-delimited list of one or more participant identifiers. The \"sub-\" prefix may be omitted.",
+            "optional": true,
+            "list": true,
+            "min-list-entries": 1,
+            "command-line-flag": "--participant-label",
+            "name": "participant_label"
+        },
+        {
+            "id": "session_label",
+            "type": "String",
+            "value-key": "[SESSION_LABEL]",
+            "description": "A space-delimited list of one or more session identifiers. The \"ses-\" prefix may be omitted.",
+            "optional": true,
+            "list": true,
+            "min-list-entries": 1,
+            "command-line-flag": "--session-label",
+            "name": "session_label"
+        },
+        {
+            "id": "bids_filter_file",
+            "type": "String",
+            "value-key": "[BIDS_FILTER_FILE]",
+            "description": "A JSON file describing custom BIDS input filters using PyBIDS. For further details, see https://fmriprep.org/en/stable/faq.html#how-do-i-select-only-certain-files-to-be-input-to-fmriprep",
+            "optional": true,
+            "command-line-flag": "--bids-filter-file",
+            "name": "bids_filter_file"
+        },
+        {
+            "id": "bids_database_dir",
+            "type": "File",
+            "value-key": "[BIDS_DATABASE_DIR]",
+            "description": "Path to a PyBIDS database directory, for faster indexing. This is especially useful for large datasets. The directory is created if it does not already exist.",
+            "optional": true,
+            "command-line-flag": "--bids-database-dir",
+            "name": "bids_database_dir"
+        },
+        {
+            "id": "skip_bids_validation",
+            "type": "Flag",
+            "value-key": "[SKIP_BIDS_VALIDATION]",
+            "description": "Assume the input dataset is BIDS-compliant and skip validation.",
+            "optional": true,
+            "command-line-flag": "--skip-bids-validation",
+            "name": "skip_bids_validation"
+        },
+        {
+            "id": "boilerplate_only",
+            "type": "Flag",
+            "value-key": "[BOILERPLATE_ONLY]",
+            "description": "Generate the boilerplate methods text and exit without running the workflow.",
+            "optional": true,
+            "command-line-flag": "--boilerplate-only",
+            "name": "boilerplate_only"
+        },
+        {
+            "id": "reports_only",
+            "type": "Flag",
+            "value-key": "[REPORTS_ONLY]",
+            "description": "Only generate reports; don't run the workflows. This reruns report aggregation only, not reportlet generation for individual nodes.",
+            "optional": true,
+            "command-line-flag": "--reports-only",
+            "name": "reports_only"
+        },
+        {
+            "id": "ignore",
+            "type": "String",
+            "value-key": "[IGNORE]",
+            "description": "Ignore selected aspects of the input dataset to disable the corresponding parts of the workflow (a space-delimited list). \"fieldmaps\" skips the fmap/ directory, but reverse phase-encoded DWI runs still drive susceptibility distortion correction. \"pepolar-dwis\" stops pairing DWI series with each other to estimate a PEPOLAR fieldmap (curated or inferred); those series are still processed, corrected by a fieldmap they are linked to, a fieldmap-less method, or not at all. \"t2w\" drops T2w images from the workflow entirely, including T2w-based susceptibility distortion correction. \"phase\" ignores phase images, so DWI series are denoised as magnitude-only data. \"sdc\" disables susceptibility distortion correction entirely (fieldmaps, reverse phase-encoded runs, and fieldmap-less methods are all switched off). \"shims\" treats all ShimSetting values as compatible when grouping series. \"fov\" concatenates series with differently-oriented fields of view anyway, in which case distortion corrections will be misapplied. \"gradwarp\" disables gradient nonlinearity correction entirely, including the voxelwise gradient deviation map. \"jacobian\" disables the Jacobian intensity modulation QSIPrep itself applies for gradient-nonlinearity, susceptibility and eddy-current distortion corrections. It does not affect FSL eddy's internal modulation, which eddy applies whenever its resampling method is \"jac\" (the default; see --eddy-config).",
+            "optional": true,
+            "list": true,
+            "min-list-entries": 1,
+            "command-line-flag": "--ignore",
+            "value-choices": [
+                "fieldmaps",
+                "pepolar-dwis",
+                "t2w",
+                "phase",
+                "sdc",
+                "shims",
+                "fov",
+                "gradwarp",
+                "jacobian"
+            ],
+            "name": "ignore"
+        },
+        {
+            "id": "force",
+            "type": "String",
+            "value-key": "[FORCE]",
+            "description": "Force selected corrections on, overriding what the input metadata implies (a space-delimited list). \"gradwarp3D\" applies the full 3D gradient nonlinearity correction, and \"gradwarp1D\" the through-plane component of it only, to every DWI run regardless of the ImageType field, for data whose DIS2D/DIS3D tags are absent or untrustworthy. The two are mutually exclusive, and either requires --gradient-file. \"sdc-anat-reference\" escalates --sdc-anat-reference from a fallback to an override, so that the selected anatomical reference replaces fieldmap application for every DWI series. It requires an --sdc-anat-reference other than \"none\". \"one-pass-sdc\" drops the second pass of the registration-based susceptibility distortion corrections: SynB0 + TOPUP otherwise synthesizes the SynB0 again from the b=0 unwarped by the first field and runs TOPUP again, with every head motion method, and a GRE fieldmap is otherwise registered to the b=0 a second time, against the b=0 its first-pass field unwarped. \"gre-sdc-after-eddy\" applies a GRE fieldmap after eddy, as QSIPrep used to, instead of handing it to eddy (--field), for comparing the two on real data. It requires --hmc-method eddy, is deprecated, and will be removed in a future release. \"no-csf-synthstrip\" restricts the nonlinear registration to the template with a SynthStrip --no-csf brain mask, which excludes CSF and dura at the brain border, for brains (e.g. with atrophy) where the default mask is looser than the template mask. Saved brain masks are unaffected.",
+            "list": true,
+            "min-list-entries": 0,
+            "command-line-flag": "--force",
+            "value-choices": [
+                "gradwarp1D",
+                "gradwarp3D",
+                "sdc-anat-reference",
+                "one-pass-sdc",
+                "gre-sdc-after-eddy",
+                "no-csf-synthstrip"
+            ],
+            "name": "force"
+        },
+        {
+            "id": "anat_modality",
+            "type": "String",
+            "value-key": "[ANAT_MODALITY]",
+            "description": "Modality to use as the anatomical reference. Images of this contrast are skull-stripped and segmented for use in the visual reports. T2w is forced when --infant is given. (Default: \"T1w\")",
+            "optional": true,
+            "command-line-flag": "--anat-modality",
+            "value-choices": [
+                "T1w",
+                "T2w",
+                "none"
+            ],
+            "name": "anat_modality"
+        },
+        {
+            "id": "infant",
+            "type": "Flag",
+            "value-key": "[INFANT]",
+            "description": "Configure the pipelines to process infant brains. This changes the anatomical template to MNIInfant, and the appropriate MNIInfant cohort is selected from the participant's age.",
+            "optional": true,
+            "command-line-flag": "--infant",
+            "name": "infant"
+        },
+        {
+            "id": "subject_anatomical_reference",
+            "type": "String",
+            "value-key": "[SUBJECT_ANATOMICAL_REFERENCE]",
+            "description": "How to define the subject-specific anatomical space. \"sessionwise\" produces one anatomical space per session. The others combine anatomical data across sessions to define a single anatomical space per subject. (Default: \"first-lex\")",
+            "optional": true,
+            "command-line-flag": "--subject-anatomical-reference",
+            "value-choices": [
+                "first-lex",
+                "unbiased",
+                "sessionwise"
+            ],
+            "name": "subject_anatomical_reference"
+        },
+        {
+            "id": "anat_biascorrect",
+            "type": "String",
+            "value-key": "[ANAT_BIASCORRECT]",
+            "description": "Whether to run N4 bias field correction on ANATOMICAL images. Note this is separate from --dwi-biascorrect, which only governs the DWIs. \"n4\" (default) always runs it; scanner-side intensity normalization (e.g. Siemens NORM) does not necessarily remove the need for it. \"none\" never runs it. \"auto\" skips it when the BIDS ImageType metadata contains \"NORM\", which is how Siemens and others flag console-applied normalization. (Default: \"n4\")",
+            "optional": true,
+            "command-line-flag": "--anat-biascorrect",
+            "value-choices": [
+                "n4",
+                "auto",
+                "none"
+            ],
+            "name": "anat_biascorrect"
+        },
+        {
+            "id": "anatomical_template",
+            "type": "String",
+            "value-key": "[ANATOMICAL_TEMPLATE]",
+            "description": "The standard-space template that anatomical images are normalized to. MNI152NLin2009cAsym is currently the only supported value. --infant overrides this with the appropriate MNIInfant cohort. (Default: \"MNI152NLin2009cAsym\")",
+            "optional": true,
+            "command-line-flag": "--anatomical-template",
+            "value-choices": [
+                "MNI152NLin2009cAsym"
+            ],
+            "name": "anatomical_template"
+        },
+        {
+            "id": "skip_anat_based_spatial_normalization",
+            "type": "Flag",
+            "value-key": "[SKIP_ANAT_BASED_SPATIAL_NORMALIZATION]",
+            "description": "Skip the anatomical-based normalization to template space. The normalization runs otherwise.",
+            "optional": true,
+            "command-line-flag": "--skip-anat-based-spatial-normalization",
+            "name": "skip_anat_based_spatial_normalization"
+        },
+        {
+            "id": "b0_threshold",
+            "type": "Number",
+            "value-key": "[B0_THRESHOLD]",
+            "description": "Any value in the .bval file below this threshold is treated as a b=0 image. Note that setting it too high degrades the preprocessing. (Default: 100)",
+            "optional": true,
+            "command-line-flag": "--b0-threshold",
+            "integer": true,
+            "name": "b0_threshold"
+        },
+        {
+            "id": "denoise_method",
+            "type": "String",
+            "value-key": "[DENOISE_METHOD]",
+            "description": "Image-based denoising method: \"dwidenoise\" (MRtrix3), \"dwidenoise2\", \"patch2self\" (DIPY), \"svht\" (svht_denoise), or \"none\". dwidenoise and dwidenoise2 are restricted to non-commercial use; svht is not. Settings for dwidenoise2 and svht are given with --denoise-config. (Default: \"dwidenoise\")",
+            "optional": true,
+            "command-line-flag": "--denoise-method",
+            "value-choices": [
+                "dwidenoise",
+                "dwidenoise2",
+                "patch2self",
+                "svht",
+                "none"
+            ],
+            "name": "denoise_method"
+        },
+        {
+            "id": "dwidenoise_window",
+            "type": "String",
+            "value-key": "[DWIDENOISE_WINDOW]",
+            "description": "Window size in voxels for image-based denoising: either an odd positive integer or \"auto\". This applies to the \"dwidenoise\" method only, where \"auto\" calculates a window size from the number of volumes, following the method described in the dwidenoise documentation. It is unused by \"patch2self\", \"dwidenoise2\" and \"svht\"; dwidenoise2 sizes its patches per iteration from its multi-resolution schedule, and svht takes its patch size from \"extent\", both of which can be set with --denoise-config instead. (Default: \"auto\")",
+            "optional": true,
+            "command-line-flag": "--dwidenoise-window",
+            "name": "dwidenoise_window"
+        },
+        {
+            "id": "denoise_config",
+            "type": "String",
+            "value-key": "[DENOISE_CONFIG]",
+            "description": "Path to a JSON file with settings for the denoiser selected by --denoise-method, which must be dwidenoise2 or svht. Every key is optional, and unknown keys are an error. For dwidenoise2, keys other than \"schedule\" set the dwidenoise2 option of the same name (for example \"demodulate\", \"decomposition\", \"estimator\" or \"noise_in\"; \"filter_method\" sets -filter). \"schedule\" is a list of noise estimation iterations, each a JSON object whose keys are dwidenoise2 schedule columns (for example \"spatial_subsample\", \"kernel\" and \"update_noise\"), or the name of a bundled schedule (\"default\", \"legacy\" or \"vlarge\"). Without a schedule, dwidenoise2 uses its default schedule. For svht, the keys are \"demean\" (\"none\", the default, or \"shells\", which is recommended only for shelled schemes), \"extent\" (the patch size), \"filter_method\", \"aggregator\", \"aggregator_fwhm\", \"shape\", \"stride\", \"vst\", \"noise_dof\" and \"preserve_noise_bias\". See the documentation for every key.",
+            "optional": true,
+            "command-line-flag": "--denoise-config",
+            "name": "denoise_config"
+        },
+        {
+            "id": "unringing_method",
+            "type": "String",
+            "value-key": "[UNRINGING_METHOD]",
+            "description": "Method for Gibbs-ringing removal. \"none\" takes no action. \"mrdegibbs\" uses mrdegibbs from MRtrix3. \"rpg\" uses the TORTOISE method, which is suggested for partial Fourier acquisitions. \"svht\" uses svht_denoise, which matches mrdegibbs on full k-space data and also removes partial Fourier ringing for 7/8 and 6/8 acquisitions phase-encoded along j, read from the PartialFourier metadata field. (Default: \"none\")",
+            "optional": true,
+            "command-line-flag": "--unringing-method",
+            "value-choices": [
+                "none",
+                "mrdegibbs",
+                "rpg",
+                "svht"
+            ],
+            "name": "unringing_method"
+        },
+        {
+            "id": "mrtrix_version",
+            "type": "String",
+            "value-key": "[MRTRIX_VERSION]",
+            "description": "Which MRtrix3 installation to use. \"stable\" is a released MRtrix3. \"dev\" is the MRtrix3 development branch, which is required for complex-valued unringing with --unringing-method mrdegibbs. The development branch has not been through a release cycle and may contain bugs. (Default: \"stable\")",
+            "optional": true,
+            "command-line-flag": "--mrtrix-version",
+            "value-choices": [
+                "stable",
+                "dev"
+            ],
+            "name": "mrtrix_version"
+        },
+        {
+            "id": "dwi_biascorrect",
+            "type": "String",
+            "value-key": "[DWI_BIASCORRECT]",
+            "description": "Whether to run N4 bias field correction on the DWIs, after all data has been resampled to its final space. Note this is separate from --anat-biascorrect, which only governs the anatomicals. \"n4\" (default) always runs it. \"none\" never runs it; for prescan-normalized data we recommend this, as bias correction may introduce artifacts on normalized data. \"auto\" skips it when the BIDS ImageType metadata of every DWI contains \"NORM\", which is how Siemens and others flag console-applied normalization. (Default: \"n4\")",
+            "optional": true,
+            "command-line-flag": "--dwi-biascorrect",
+            "value-choices": [
+                "n4",
+                "auto",
+                "none"
+            ],
+            "name": "dwi_biascorrect"
+        },
+        {
+            "id": "no_b0_harmonization",
+            "type": "Flag",
+            "value-key": "[NO_B0_HARMONIZATION]",
+            "description": "Skip rescaling the DWI series so that their b=0 intensities match.",
+            "optional": true,
+            "command-line-flag": "--no-b0-harmonization",
+            "name": "no_b0_harmonization"
+        },
+        {
+            "id": "separate_all_dwis",
+            "type": "Flag",
+            "value-key": "[SEPARATE_ALL_DWIS]",
+            "description": "Don't attempt to combine DWI series from multiple runs. Each series is processed separately.",
+            "optional": true,
+            "command-line-flag": "--separate-all-dwis",
+            "name": "separate_all_dwis"
+        },
+        {
+            "id": "distortion_group_merge",
+            "type": "String",
+            "value-key": "[DISTORTION_GROUP_MERGE]",
+            "description": "How to combine the corrected results of an output's correction units. \"concat\" appends the images along the fourth dimension. \"average\" averages the corrected images at the same q-space coordinate, for the case where a whole sequence was duplicated in both phase-encoding directions. \"none\" keeps each correction unit as its own output. (Default: \"concat\")",
+            "optional": true,
+            "command-line-flag": "--distortion-group-merge",
+            "value-choices": [
+                "concat",
+                "average",
+                "none"
+            ],
+            "name": "distortion_group_merge"
+        },
+        {
+            "id": "hmc_method",
+            "type": "String",
+            "value-key": "[HMC_METHOD]",
+            "description": "Which software corrects head motion and eddy currents. \"eddy\" (FSL) requires a shelled sampling scheme. \"shoreline\" is model-based, works on arbitrary q-space sampling, is configured with --shoreline-config, and is scheduled for removal in a future major release. \"tortoise\" (TORTOISE DIFFPREP) performs rigid head motion and 24-parameter quadratic eddy-current correction on arbitrary sampling; see --diffprep-config. (Default: \"eddy\")",
+            "optional": true,
+            "command-line-flag": "--hmc-method",
+            "value-choices": [
+                "eddy",
+                "shoreline",
+                "tortoise"
+            ],
+            "name": "hmc_method"
+        },
+        {
+            "id": "eddy_config",
+            "type": "String",
+            "value-key": "[EDDY_CONFIG]",
+            "description": "Path to a JSON file with settings for the call to eddy. A default is used if none is given. The current default can be found at https://github.com/PennLINC/qsiprep/blob/main/qsiprep/data/eddy_params.json",
+            "optional": true,
+            "command-line-flag": "--eddy-config",
+            "name": "eddy_config"
+        },
+        {
+            "id": "shoreline_config",
+            "type": "String",
+            "value-key": "[SHORELINE_CONFIG]",
+            "description": "Path to a JSON file with settings for SHORELine. This is valid only with --hmc-method shoreline. Every key is optional. \"model\" is the signal model used to predict motion-correction targets: \"3dshore\" (the default), \"tensor\", or \"none\", which warps each non-b=0 image with the transform of its nearest b=0 image. \"iters\" is the number of SHORELine iterations (default: 2). \"transform\" is the transformation optimized during head motion correction: \"Affine\" (the default) or \"Rigid\". Unknown keys are an error. The current defaults can be found at https://github.com/PennLINC/qsiprep/blob/main/qsiprep/data/shoreline_params.json",
+            "optional": true,
+            "command-line-flag": "--shoreline-config",
+            "name": "shoreline_config"
+        },
+        {
+            "id": "diffprep_config",
+            "type": "String",
+            "value-key": "[DIFFPREP_CONFIG]",
+            "description": "Path to a JSON file with settings for the call to TORTOISE DIFFPREP, used only with --hmc-method tortoise. This is also where the correction mode is chosen: \"correction_mode\" may be \"motion\" (rigid only), \"quadratic\" (the default) or \"cubic\". A default is used if none is given. The current default can be found at https://github.com/PennLINC/qsiprep/blob/main/qsiprep/data/diffprep_params.json",
+            "optional": true,
+            "command-line-flag": "--diffprep-config",
+            "name": "diffprep_config"
+        },
+        {
+            "id": "sdc_method",
+            "type": "String",
+            "value-key": "[SDC_METHOD]",
+            "description": "Which tool corrects susceptibility distortion for PEPOLAR (blip-up/blip-down) data. \"topup\" (FSL) requires --hmc-method eddy. \"drbuddi\" uses TORTOISE. \"topup+drbuddi\" runs TOPUP followed by DRBUDDI refinement, and requires --hmc-method eddy. \"auto\" selects TOPUP for eddy and DRBUDDI otherwise. Non-PEPOLAR corrections (GRE fieldmaps and the fieldmap-less correction) are chosen by the input data and their own flags, not by this one. (Default: \"auto\")",
+            "optional": true,
+            "command-line-flag": "--sdc-method",
+            "value-choices": [
+                "auto",
+                "topup",
+                "drbuddi",
+                "topup+drbuddi"
+            ],
+            "name": "sdc_method"
+        },
+        {
+            "id": "sdc_fieldmapless_method",
+            "type": "String",
+            "value-key": "[SDC_FIELDMAPLESS_METHOD]",
+            "description": "Which correction handles DWI series that no fieldmap reaches, once --sdc-anat-reference names an image. \"topup\" (the default) synthesizes an undistorted b=0 from the T1w with SynB0-DISCO and pairs it with the acquired b=0 in TOPUP: before eddy with --hmc-method eddy, after head motion correction with --hmc-method tortoise or shoreline. \"syn\" estimates the field with a restricted ANTs SyN registration to the --sdc-anat-reference image (\"synb0\" or \"invt1w\"). \"unpile\" (experimental) fits the field with a model of the EPI readout by matching the motion-corrected b=0 to the --sdc-anat-reference image (\"synb0\" or \"t2w\"), after any head motion method; a GRE fieldmap that also lists the series is refined rather than replaced. A DWI series this correction cannot handle (no T1w, or no PhaseEncodingDirection or TotalReadoutTime) is an error; pass --sdc-anat-reference none to leave such series uncorrected. (Default: \"topup\")",
+            "optional": true,
+            "command-line-flag": "--sdc-fieldmapless-method",
+            "value-choices": [
+                "topup",
+                "syn",
+                "unpile"
+            ],
+            "name": "sdc_fieldmapless_method"
+        },
+        {
+            "id": "sdc_anat_reference",
+            "type": "String",
+            "value-key": "[SDC_ANAT_REFERENCE]",
+            "description": "Which anatomical-derived image the fieldmap-less correction (--sdc-fieldmapless-method) uses. \"none\" (the default) leaves DWI series that no fieldmap reaches uncorrected. \"synb0\" generates a synthetic distortion-free b=0 from the T1w with the SynB0-DISCO U-Net. \"invt1w\" uses the inverted-contrast T1w (with \"syn\" only). \"t2w\" uses the real T2w (with \"unpile\" only). synb0 and invt1w require --anat-modality T1w. (Default: \"none\")",
+            "optional": true,
+            "command-line-flag": "--sdc-anat-reference",
+            "value-choices": [
+                "none",
+                "synb0",
+                "invt1w",
+                "t2w"
+            ],
+            "name": "sdc_anat_reference"
+        },
+        {
+            "id": "gradient_file",
+            "type": "String",
+            "value-key": "[GRADIENT_FILE]",
+            "description": "Path to a gradient nonlinearity information file, matching the input to TORTOISE's --grad_nonlin: a scanner coefficient file (.grad for Siemens, .dat for GE, .gc for the TORTOISE binary format) or an ITK displacement field (.nii/.nii.gz). It applies to every DWI run in the dataset. Whether the spatial correction is applied to a given run, and in which dimensions, is decided from that run's ImageType field unless --force gradwarp1D, --force gradwarp3D or --ignore gradwarp says otherwise. The voxelwise gradient deviation map is written whenever this is given.",
+            "optional": true,
+            "command-line-flag": "--gradient-file",
+            "name": "gradient_file"
+        },
+        {
+            "id": "dwiref_definition",
+            "type": "String",
+            "value-key": "[DWIREF_DEFINITION]",
+            "description": "Which reference image DWI-to-anatomical coregistration targets. \"distortion-group\" (default) registers each distortion group's own b=0 reference to the anatomical. \"subject\" builds a single midpoint template from every group's reference, registers that once, and has every group inherit the result, which makes preprocessed data directly comparable across groups. A subject with a single distortion group uses that group's reference as the subject dwiref, with an identity transform. \"subject\" cannot be combined with --subject-anatomical-reference sessionwise. (Default: \"distortion-group\")",
+            "optional": true,
+            "command-line-flag": "--dwiref-definition",
+            "value-choices": [
+                "distortion-group",
+                "subject"
+            ],
+            "name": "dwiref_definition"
+        },
+        {
+            "id": "dwiref_construction_iters",
+            "type": "Number",
+            "value-key": "[DWIREF_CONSTRUCTION_ITERS]",
+            "description": "Number of iterations for building the subject-level dwiref template from the b=0 references of all DWI groups. Must be at least 2 (default: 2). Only used when --dwiref-definition is \"subject\" and the subject has more than one DWI group. (Default: 2)",
+            "optional": true,
+            "command-line-flag": "--dwiref-construction-iters",
+            "integer": true,
+            "name": "dwiref_construction_iters"
+        },
+        {
+            "id": "dwiref_construction_transform",
+            "type": "String",
+            "value-key": "[DWIREF_CONSTRUCTION_TRANSFORM]",
+            "description": "Transformation used for building the subject-level dwiref template. Only used when --dwiref-definition is \"subject\". (Default: \"BSplineSyN\")",
+            "optional": true,
+            "command-line-flag": "--dwiref-construction-transform",
+            "value-choices": [
+                "Rigid",
+                "Affine",
+                "BSplineSyN",
+                "SyN"
+            ],
+            "name": "dwiref_construction_transform"
+        },
+        {
+            "id": "dwi2anat_dof",
+            "type": "String",
+            "value-key": "[DWI2ANAT_DOF]",
+            "description": "Degrees of freedom when registering the DWI reference to the anatomical images: 6 (rigid: rotation and translation) or 12 (affine). (default: 6) (Default: \"6\")",
+            "optional": true,
+            "command-line-flag": "--dwi2anat-dof",
+            "value-choices": [
+                "6",
+                "12"
+            ],
+            "name": "dwi2anat_dof"
+        },
+        {
+            "id": "nprocs",
+            "type": "String",
+            "value-key": "[NPROCS]",
+            "description": "Maximum number of threads across all processes.",
+            "optional": true,
+            "command-line-flag": "--nprocs",
+            "name": "nprocs"
+        },
+        {
+            "id": "omp_nthreads",
+            "type": "String",
+            "value-key": "[OMP_NTHREADS]",
+            "description": "Maximum number of threads per process.",
+            "optional": true,
+            "command-line-flag": "--omp-nthreads",
+            "name": "omp_nthreads"
+        },
+        {
+            "id": "mem",
+            "type": "String",
+            "value-key": "[MEM]",
+            "description": "Upper bound on the memory available to QSIPrep processes, in MB.",
+            "optional": true,
+            "command-line-flag": "--mem",
+            "name": "mem"
+        },
+        {
+            "id": "low_mem",
+            "type": "Flag",
+            "value-key": "[LOW_MEM]",
+            "description": "Attempt to reduce memory usage. This increases disk usage in the working directory.",
+            "optional": true,
+            "command-line-flag": "--low-mem",
+            "name": "low_mem"
+        },
+        {
+            "id": "use_plugin",
+            "type": "String",
+            "value-key": "[USE_PLUGIN]",
+            "description": "Path to a Nipype plugin configuration file.",
+            "optional": true,
+            "command-line-flag": "--use-plugin",
+            "name": "use_plugin"
+        },
+        {
+            "id": "gpu",
+            "type": "String",
+            "value-key": "[GPU]",
+            "description": "Run selected tasks on the GPU (a space-delimited list). GPU memory is usually the binding constraint rather than the pipeline, so tasks are selected individually: an 8 GB card typically runs \"eddy\", \"diffprep\" and \"drbuddi\" but not \"synthstrip\" or \"synthseg\". \"all\" enables every task and \"none\" disables all of them. When given, this overrides \"use_cuda\" in --eddy-config and --diffprep-config; when omitted entirely, those keys still apply.",
+            "optional": true,
+            "list": true,
+            "min-list-entries": 1,
+            "command-line-flag": "--gpu",
+            "value-choices": [
+                "diffprep",
+                "drbuddi",
+                "eddy",
+                "synthseg",
+                "synthstrip",
+                "all",
+                "none"
+            ],
+            "name": "gpu"
+        },
+        {
+            "id": "tortoise_gpu_cpu_ratio",
+            "type": "Number",
+            "value-key": "[TORTOISE_GPU_CPU_RATIO]",
+            "description": "How many volumes DIFFPREP gives the GPU per pass, against one per CPU thread, during motion and eddy correction. TORTOISE does not move the series onto the GPU the way eddy_cuda does: it treats the GPU as one more worker, so the number of passes is ceil(nvolumes / (ngpus * ratio + omp-nthreads - ngpus)). It describes the machine, not the data, and is roughly how many volumes the GPU gets through while one CPU core does one. It is only worth setting when the GPU is fast relative to the core count, since its influence falls as --omp-nthreads rises: about 68%% of volumes at 8 cores, and 19%% at 64. It requires the patched TORTOISE. Left unset, TORTOISE uses its own default of 15.",
+            "optional": true,
+            "command-line-flag": "--tortoise-gpu-cpu-ratio",
+            "integer": true,
+            "name": "tortoise_gpu_cpu_ratio"
+        },
+        {
+            "id": "work_dir",
+            "type": "File",
+            "value-key": "[WORK_DIR]",
+            "description": "Path where intermediate results should be stored.",
+            "optional": true,
+            "command-line-flag": "--work-dir",
+            "name": "work_dir"
+        },
+        {
+            "id": "report_output_level",
+            "type": "String",
+            "value-key": "[REPORT_OUTPUT_LEVEL]",
+            "description": "Where the HTML reports are written. \"root\" writes them to the output directory. \"subject\" writes them into each subject directory. \"session\" writes them into each session directory. \"auto\" resolves to \"session\" when --subject-anatomical-reference is \"sessionwise\", and to \"root\" otherwise. Reports that cover more than one session, and data without a session level, are written to the subject level instead of the session level, with a warning. (Default: \"auto\")",
+            "optional": true,
+            "command-line-flag": "--report-output-level",
+            "value-choices": [
+                "auto",
+                "root",
+                "subject",
+                "session"
+            ],
+            "name": "report_output_level"
+        },
+        {
+            "id": "config_file",
+            "type": "String",
+            "value-key": "[CONFIG_FILE]",
+            "description": "Use a pre-generated configuration file. Values in the file are overridden by command-line arguments.",
+            "optional": true,
+            "command-line-flag": "--config-file",
+            "name": "config_file"
+        },
+        {
+            "id": "stop_on_first_crash",
+            "type": "Flag",
+            "value-key": "[STOP_ON_FIRST_CRASH]",
+            "description": "Stop on the first crash, even if a work directory was specified.",
+            "optional": true,
+            "command-line-flag": "--stop-on-first-crash",
+            "name": "stop_on_first_crash"
+        },
+        {
+            "id": "resource_monitor",
+            "type": "Flag",
+            "value-key": "[RESOURCE_MONITOR]",
+            "description": "Enable Nipype's resource monitoring, to keep track of memory and CPU usage.",
+            "optional": true,
+            "command-line-flag": "--resource-monitor",
+            "name": "resource_monitor"
+        },
+        {
+            "id": "notrack",
+            "type": "Flag",
+            "value-key": "[NOTRACK]",
+            "description": "Opt out of sending tracking information for this run to the QSIPrep developers. This information helps to improve QSIPrep and provides an indicator of real-world usage, which is crucial for obtaining funding.",
+            "optional": true,
+            "command-line-flag": "--notrack",
+            "name": "notrack"
+        },
+        {
+            "id": "verbose",
+            "name": "verbose",
+            "description": "Increase log verbosity by one level for each occurrence. Debug level is -vvv.",
+            "value-key": "[VERBOSE]",
+            "type": "String",
+            "list": true,
+            "min-list-entries": 0,
+            "value-choices": [
+                "--verbose"
+            ],
+            "optional": true
+        },
+        {
+            "id": "sloppy",
+            "type": "Flag",
+            "value-key": "[SLOPPY]",
+            "description": "Use low-quality, fast settings. FOR TESTING ONLY; the results are not fit for analysis.",
+            "optional": true,
+            "command-line-flag": "--sloppy",
+            "name": "sloppy"
+        },
+        {
+            "id": "debug",
+            "type": "String",
+            "value-key": "[DEBUG]",
+            "description": "Debug modes to enable (a space-delimited list). \"fieldmaps\" retains the intermediate fieldmap estimation files for inspection. \"pdb\" drops into the Python debugger when a node raises. \"all\" enables every mode.",
+            "optional": true,
+            "list": true,
+            "min-list-entries": 1,
+            "command-line-flag": "--debug",
+            "value-choices": [
+                "fieldmaps",
+                "pdb",
+                "all"
+            ],
+            "name": "debug"
+        },
+        {
+            "id": "write_graph",
+            "type": "Flag",
+            "value-key": "[WRITE_GRAPH]",
+            "description": "Write out the workflow graph.",
+            "optional": true,
+            "command-line-flag": "--write-graph",
+            "name": "write_graph"
+        }
+    ],
+    "container-image": {
+        "image": "pennlinc/qsiprep:26.1.0",
+        "type": "docker"
+    }
+}
